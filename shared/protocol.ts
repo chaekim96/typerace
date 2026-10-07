@@ -52,6 +52,13 @@ export type S2C =
   | { t: "p"; id: string; i: number }
   | { t: "err"; m: string; fatal?: boolean };
 
+export interface LeaderRow {
+  name: string;
+  wpm: number;
+  acc: number;
+  at: number; // when it was set (ms epoch)
+}
+
 export function wpmOf(chars: number, ms: number): number {
   return ms > 0 ? chars / 5 / (ms / 60000) : 0;
 }

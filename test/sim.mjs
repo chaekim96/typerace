@@ -56,7 +56,8 @@ class Bot {
 }
 
 async function newRoom() {
-  const r = await fetch(`${BASE}/api/new`, { method: "POST" });
+  // Unranked: test bots must never land on the real leaderboard.
+  const r = await fetch(`${BASE}/api/new?unranked=1`, { method: "POST" });
   const { code } = await r.json();
   assert.match(code, /^[A-Z]{4}$/);
   return code;
@@ -196,6 +197,16 @@ pass(`passage length varies race to race (${[...lens].join(", ")})`);
 a.close();
 await b2.waitFor((x) => x.state.host === b2.you, 13000);
 pass("host leaves -> next player becomes host (after 10s grace)");
+
+// Leaderboard endpoint works, and unranked rooms never post to it
+{
+  const r = await fetch(`${BASE}/api/leaderboard`);
+  assert.equal(r.status, 200);
+  const rows = await r.json();
+  assert.ok(Array.isArray(rows) && rows.length <= 10);
+  assert.ok(!rows.some((x) => ["ana", "ben", "cy"].includes(x.name.toLowerCase()) && x.wpm === ana.wpm));
+  pass(`leaderboard responds (${rows.length} rows); sim bots stayed off it`);
+}
 
 b2.close();
 console.log(`\n${ok} checks passed`);

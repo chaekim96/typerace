@@ -9,6 +9,7 @@ import {
   START_LEAD_MS,
   wpmOf,
   type C2S,
+  type LeaderRow,
   type Len,
   type Phase,
   type PublicPlayer,
@@ -18,6 +19,7 @@ import {
 
 interface Env {
   ROOMS: DurableObjectNamespace<Room>;
+  LEADERBOARD: DurableObjectNamespace<Leaderboard>;
 }
 
 interface Story {
@@ -31,15 +33,23 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I/O: easy to read aloud
 const IDLE_MS = 30 * 60_000;
 const RACE_CAP_MS = 5 * 60_000; // safety net if nobody ever finishes
 const CLAIM_KEY = "claimedAt";
+const UNRANKED_KEY = "unranked";
+const BOARD_SIZE = 10;
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (url.pathname === "/api/leaderboard" && req.method === "GET") {
+      const rows = await board(env).top(BOARD_SIZE);
+      return Response.json(rows, { headers: { "Cache-Control": "no-store" } });
+    }
     if (url.pathname === "/api/new" && req.method === "POST") {
+      // ?unranked=1 keeps test bots (npm run sim) off the real leaderboard.
+      const claim = url.searchParams.get("unranked") === "1" ? "https://room/claim?unranked=1" : "https://room/claim";
       for (let tries = 0; tries < 8; tries++) {
         let code = "";
         for (let i = 0; i < 4; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-        const res = await roomStub(env, code).fetch("https://room/claim", { method: "POST" });
+        const res = await roomStub(env, code).fetch(claim, { method: "POST" });
         if (res.ok) return Response.json({ code });
       }
       return Response.json({ error: "Could not create a room, try again." }, { status: 503 });
@@ -55,6 +65,41 @@ export default {
 
 function roomStub(env: Env, code: string) {
   return env.ROOMS.get(env.ROOMS.idFromName(code));
+}
+
+function board(env: Env) {
+  return env.LEADERBOARD.get(env.LEADERBOARD.idFromName("global"));
+}
+
+// Site-wide best WPM per nickname (case-insensitive), all time.
+export class Leaderboard extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS best (
+      key TEXT PRIMARY KEY, name TEXT NOT NULL, wpm INTEGER NOT NULL, acc REAL NOT NULL, at INTEGER NOT NULL)`);
+  }
+
+  submit(name: string, wpm: number, acc: number) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO best (key, name, wpm, acc, at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET name = excluded.name, wpm = excluded.wpm, acc = excluded.acc, at = excluded.at
+       WHERE excluded.wpm > best.wpm OR (excluded.wpm = best.wpm AND excluded.acc > best.acc)`,
+      name.toLowerCase(),
+      name,
+      wpm,
+      acc,
+      Date.now(),
+    );
+  }
+
+  top(n: number): LeaderRow[] {
+    return this.ctx.storage.sql
+      .exec<{ name: string; wpm: number; acc: number; at: number }>(
+        "SELECT name, wpm, acc, at FROM best ORDER BY wpm DESC, acc DESC, at ASC LIMIT ?",
+        n,
+      )
+      .toArray();
+  }
 }
 
 interface Player {
@@ -78,6 +123,7 @@ interface Player {
 // left, the object is evicted and the room is gone, which is what we want.
 export class Room extends DurableObject<Env> {
   claimed = false;
+  ranked = true;
   players: Player[] = [];
   banned = new Set<string>();
   seq = 0;
@@ -99,12 +145,19 @@ export class Room extends DurableObject<Env> {
 
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
-    if (!this.claimed) this.claimed = (await this.ctx.storage.get<number>(CLAIM_KEY)) !== undefined;
+    if (!this.claimed) {
+      this.claimed = (await this.ctx.storage.get<number>(CLAIM_KEY)) !== undefined;
+      this.ranked = !(await this.ctx.storage.get<boolean>(UNRANKED_KEY));
+    }
 
     if (url.pathname === "/claim") {
       if (this.claimed) return new Response("taken", { status: 409 });
       this.claimed = true;
       await this.ctx.storage.put(CLAIM_KEY, Date.now());
+      if (url.searchParams.get("unranked") === "1") {
+        this.ranked = false;
+        await this.ctx.storage.put(UNRANKED_KEY, true);
+      }
       return new Response("ok");
     }
 
@@ -243,7 +296,8 @@ export class Room extends DurableObject<Env> {
       }
       this.reset();
       this.claimed = false;
-      void this.ctx.storage.delete(CLAIM_KEY);
+      void this.ctx.storage.delete([CLAIM_KEY, UNRANKED_KEY]);
+      this.ranked = true;
       stopTimer(this.idleTimer);
       this.idleTimer = undefined;
     }, 60_000);
@@ -338,6 +392,7 @@ export class Room extends DurableObject<Env> {
     } else {
       me.status = "done";
       me.place = this.players.filter((p) => p.status === "done").length;
+      if (this.ranked) board(this.env).submit(me.name, me.wpm, me.acc).catch(() => {});
     }
     if (me.place === 1) {
       this.endsAt = Date.now() + END_AFTER_WINNER_MS;

@@ -227,6 +227,13 @@ main {
   max-width: 440px;
   margin: 6vh auto 0;
 }
+.board {
+  max-width: 440px;
+  margin: 16px auto 0;
+}
+.board .rtable {
+  margin-top: 0;
+}
 .home h1 .code-big {
   font-size: inherit;
 }

@@ -5,6 +5,7 @@ import {
   NAME_MAX,
   wpmOf,
   type C2S,
+  type LeaderRow,
   type PublicPlayer,
   type S2C,
 } from "../shared/protocol.ts";
@@ -341,8 +342,48 @@ function showHome(msg = "") {
       joinForm,
       err,
     ),
+    leaderboard(),
   );
   name.focus();
+}
+
+// ---------- leaderboard (home) ----------
+
+function leaderboard() {
+  const body = h("div", { class: "muted small" }, "Loading…");
+  const sec = h("section", { class: "card board" }, h("h2", {}, "Fastest typists"), body);
+  fetch("/api/leaderboard")
+    .then((r) => (r.ok ? (r.json() as Promise<LeaderRow[]>) : Promise.reject()))
+    .then((rows) => {
+      if (!rows.length) {
+        body.textContent = "No races yet. Finish one to claim the top spot.";
+        return;
+      }
+      const mine = nick.toLowerCase();
+      body.replaceWith(
+        h(
+          "table",
+          { class: "rtable" },
+          h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Name"), h("th", {}, "WPM"), h("th", {}, "Accuracy"))),
+          h(
+            "tbody",
+            {},
+            ...rows.map((r, i) =>
+              h(
+                "tr",
+                { class: r.name.toLowerCase() === mine ? "you" : "" },
+                h("td", {}, ordinal(i + 1)),
+                h("td", {}, r.name),
+                h("td", { class: "num" }, String(r.wpm)),
+                h("td", { class: "num" }, `${r.acc}%`),
+              ),
+            ),
+          ),
+        ),
+      );
+    })
+    .catch(() => (body.textContent = "Leaderboard unavailable right now."));
+  return sec;
 }
 
 // ---------- join (opened a room link) ----------

@@ -1,5 +1,7 @@
 # TypeRace
 
+[![Play live](https://img.shields.io/badge/play%20live-typerace.typerace.workers.dev-4f5bd5?style=for-the-badge)](https://typerace.typerace.workers.dev)
+
 A tiny browser typing race for classmates. Share a link, everyone types the same short story, first to finish wins. No accounts, no ads.
 
 ## Run it
@@ -32,6 +34,7 @@ other browsers animate opponent bars between updates
 
 - **`shared/engine.ts`**: the typing engine. The hidden `<input>` holds only the current word, and its value is the source of truth, so desktop keyboards, phone keyboards, autocorrect and IME all share one code path. Wrong characters block progress until you backspace. Curly quotes from phones count as straight.
 - **`worker/index.ts`**: the Worker (`POST /api/new`, `GET /ws/:code`) and the `Room` Durable Object: lobby, random story pick, synced start, progress relay, finish/anti-cheat, rejoin grace, host hand-off, kick, idle expiry.
+- **`Leaderboard`** (also in `worker/index.ts`): one global Durable Object holding each nickname's best run; served at `GET /api/leaderboard`.
 - **`src/main.ts`**: the whole client (vanilla TS, no framework): home, join, lobby, race, results.
 - **`shared/stories.json`**: 20 original passages (7 short, about 30 words; 7 medium, about 60; 6 long, about 100). Each race picks one at random, any length, avoiding the room's last few. They stay on the server, so players can't peek.
 
@@ -45,6 +48,7 @@ On connect the client pings the server a few times and keeps the clock offset fr
 - Host leaves → next player by join order becomes host (after the 10 s grace).
 - Anti-cheat: a progress jump of more than 25 chars in under 150 ms, or a finish above 250 WPM, is flagged as DNF.
 - Rooms: max 10 players, unique nicknames (case-insensitive), closed after 30 min idle.
+- Leaderboard: the home screen shows the all-time top 10 by WPM, best run per nickname (case-insensitive). Every clean finish counts, solo races included; flagged runs don't. Stored in a `Leaderboard` Durable Object (SQLite). `npm run sim` uses unranked rooms (`POST /api/new?unranked=1`), so test bots never post to it.
 
 ### Keyboard
 Enter starts (host). On results, Tab + Enter = Race again. "Back to home" appears once you finish and on the results screen.
