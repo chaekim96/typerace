@@ -2,121 +2,101 @@
   {
     "id": "neighbor",
     "len": "short",
-    "text": "Every morning my {0} neighbor walks a {1} down the street while singing loudly about {2}. Nobody knows why, but the mail carrier always claps when they pass the bakery.",
-    "blanks": [["an adjective", "cheerful"], ["an animal", "llama"], ["a plural noun", "spoons"]]
+    "text": "Every morning my cheerful neighbor walks a llama down the street while singing loudly about spoons. Nobody knows why, but the mail carrier always claps when they pass the bakery."
   },
   {
     "id": "fieldtrip",
     "len": "short",
-    "text": "The field trip went wrong when the bus driver took a wrong turn and parked beside a giant {0}. We spent the afternoon {1} and taking photos of a {2} goose.",
-    "blanks": [["a food", "pretzel"], ["a verb ending in -ing", "dancing"], ["an adjective", "suspicious"]]
+    "text": "The field trip went wrong when the bus driver took a wrong turn and parked beside a giant pretzel. We spent the afternoon dancing and taking photos of a suspicious goose."
   },
   {
     "id": "laptop",
     "len": "short",
-    "text": "My laptop refuses to start unless I whisper the word {0} and tap the keyboard like a {1}. The help desk says this is completely normal for a {2} machine.",
-    "blanks": [["a silly word", "bloop"], ["an animal", "woodpecker"], ["an adjective", "dramatic"]]
+    "text": "My laptop refuses to start unless I whisper the word bloop and tap the keyboard like a woodpecker. The help desk says this is completely normal for a dramatic machine."
   },
   {
     "id": "market",
     "len": "short",
-    "text": "At the farmers market a man was selling {0} for one dollar each. I bought three, named them after my professors, and carried them home in a {1} {2}.",
-    "blanks": [["a plural noun", "pebbles"], ["an adjective", "soggy"], ["a noun", "backpack"]]
+    "text": "At the farmers market a man was selling pebbles for one dollar each. I bought three, named them after my professors, and carried them home in a soggy backpack."
   },
   {
     "id": "cafe",
     "len": "short",
-    "text": "Our study group meets at a cafe that only serves {0} and lukewarm tea. Last week someone started {1} in the corner, and the barista gave them a {2} high five.",
-    "blanks": [["a food", "waffles"], ["a verb ending in -ing", "yodeling"], ["an adjective", "sticky"]]
+    "text": "Our study group meets at a cafe that only serves waffles and lukewarm tea. Last week someone started yodeling in the corner, and the barista gave them a sticky high five."
   },
   {
     "id": "weather",
     "len": "short",
-    "text": "The forecast promised sunshine, but instead it rained {0} all afternoon. I opened my umbrella, which turned out to be a {1}, and walked home feeling oddly {2}.",
-    "blanks": [["a plural noun", "marshmallows"], ["a noun", "lampshade"], ["an adjective", "victorious"]]
+    "text": "The forecast promised sunshine, but instead it rained marshmallows all afternoon. I opened my umbrella, which turned out to be a lampshade, and walked home feeling oddly victorious."
   },
   {
     "id": "exam",
     "len": "short",
-    "text": "During the final exam a {0} wandered into the lecture hall and sat in the front row. It finished early, handed in a {1} essay, and left before anyone could say {2}.",
-    "blanks": [["an animal", "raccoon"], ["an adjective", "brilliant"], ["a silly word", "kazoo"]]
+    "text": "During the final exam a raccoon wandered into the lecture hall and sat in the front row. It finished early, handed in a brilliant essay, and left before anyone could say kazoo."
   },
   {
     "id": "cake",
     "len": "medium",
-    "text": "Last weekend I tried to bake a cake for my roommate's birthday. The recipe called for two cups of flour, three eggs, and a handful of {0}. I mixed everything with a {1} because the whisk was missing. When the timer rang, the kitchen smelled like a {2} {3}. My roommate took one bite, smiled politely, and suggested we order {4} instead.",
-    "blanks": [["a plural noun", "buttons"], ["a noun", "shoe"], ["an adjective", "damp"], ["an animal", "goat"], ["a food", "dumplings"]]
+    "text": "Last weekend I tried to bake a cake for my roommate's birthday. The recipe called for two cups of flour, three eggs, and a handful of buttons. I mixed everything with a shoe because the whisk was missing. When the timer rang, the kitchen smelled like a damp goat. My roommate took one bite, smiled politely, and suggested we order dumplings instead."
   },
   {
     "id": "roadtrip",
     "len": "medium",
-    "text": "Five of us crammed into a tiny car and drove up the coast with nothing but a paper map and a bag of {0}. Somewhere past the third gas station, the radio started playing only songs about {1}. We stopped at a beach where a {2} seal was {3} on a rock. By sunset everyone agreed it was the best wrong turn we had ever taken.",
-    "blanks": [["a food", "pickles"], ["a plural noun", "tractors"], ["an adjective", "majestic"], ["a verb ending in -ing", "juggling"]]
+    "text": "Five of us crammed into a tiny car and drove up the coast with nothing but a paper map and a bag of pickles. Somewhere past the third gas station, the radio started playing only songs about tractors. We stopped at a beach where a majestic seal was juggling on a rock. By sunset everyone agreed it was the best wrong turn we had ever taken."
   },
   {
     "id": "groupproject",
     "len": "medium",
-    "text": "Our group project was due at midnight, and at eleven we still had zero slides. One teammate offered to draw every chart using only {0}. Another insisted the title should be {1} in giant letters. I kept morale up by {2} loudly and passing around a bowl of {3}. We submitted with one minute to spare and somehow got a {4} grade.",
-    "blanks": [["a plural noun", "crayons"], ["a silly word", "zoinks"], ["a verb ending in -ing", "whistling"], ["a food", "popcorn"], ["an adjective", "glorious"]]
+    "text": "Our group project was due at midnight, and at eleven we still had zero slides. One teammate offered to draw every chart using only crayons. Another insisted the title should be zoinks in giant letters. I kept morale up by whistling loudly and passing around a bowl of popcorn. We submitted with one minute to spare and somehow got a glorious grade."
   },
   {
     "id": "gym",
     "len": "medium",
-    "text": "I joined a gym after seeing a poster of a very {0} {1} lifting weights. On the first day the trainer handed me a {2} and told me to run in circles until I felt inspired. Forty minutes later I was still {3}, mostly out of confusion. I have not been back since, but I still get weekly emails about {4}.",
-    "blanks": [["an adjective", "sweaty"], ["an animal", "hamster"], ["a noun", "trombone"], ["a verb ending in -ing", "jogging"], ["a plural noun", "dumbbells"]]
+    "text": "I joined a gym after seeing a poster of a very sweaty hamster lifting weights. On the first day the trainer handed me a trombone and told me to run in circles until I felt inspired. Forty minutes later I was still jogging, mostly out of confusion. I have not been back since, but I still get weekly emails about dumbbells."
   },
   {
     "id": "concert",
     "len": "medium",
-    "text": "The concert in the park started an hour late because the lead singer lost their {0}. While we waited, the crowd entertained itself by {1} and trading snacks. When the band finally walked on stage, the drummer was wearing a costume shaped like a {2}. The music was {3}, the sound was terrible, and we sang along to every single word.",
-    "blanks": [["a noun", "sandal"], ["a verb ending in -ing", "cartwheeling"], ["a food", "burrito"], ["an adjective", "thunderous"]]
+    "text": "The concert in the park started an hour late because the lead singer lost their sandal. While we waited, the crowd entertained itself by cartwheeling and trading snacks. When the band finally walked on stage, the drummer was wearing a costume shaped like a burrito. The music was thunderous, the sound was terrible, and we sang along to every single word."
   },
   {
     "id": "apartment",
     "len": "medium",
-    "text": "Finding an apartment in this city is an adventure. The first place had a kitchen the size of a {0} and a bathroom shared with a {1}. The second place was perfect, except the landlord asked every tenant to sing about {2} on the first of each month. We signed the lease on the spot, because the rent was {3} and the view was fantastic.",
-    "blanks": [["a noun", "shoebox"], ["an animal", "pigeon"], ["a plural noun", "radishes"], ["an adjective", "reasonable"]]
+    "text": "Finding an apartment in this city is an adventure. The first place had a kitchen the size of a shoebox and a bathroom shared with a pigeon. The second place was perfect, except the landlord asked every tenant to sing about radishes on the first of each month. We signed the lease on the spot, because the rent was reasonable and the view was fantastic."
   },
   {
     "id": "interview",
     "len": "medium",
-    "text": "My job interview was going well until the manager asked me to describe myself as a type of {0}. I panicked and said I was a {1} sandwich with extra {2}. There was a long silence. Then the manager laughed, wrote something in a notebook, and asked when I could start {3} for the team. I still do not know what the job is.",
-    "blanks": [["a food", "soup"], ["an adjective", "crunchy"], ["a plural noun", "opinions"], ["a verb ending in -ing", "consulting"]]
+    "text": "My job interview was going well until the manager asked me to describe myself as a type of soup. I panicked and said I was a crunchy sandwich with extra opinions. There was a long silence. Then the manager laughed, wrote something in a notebook, and asked when I could start consulting for the team. I still do not know what the job is."
   },
   {
     "id": "sciencefair",
     "len": "long",
-    "text": "The science fair was the most exciting event of the semester. My partner and I built a machine that turned {0} into electricity, or at least that was the plan. On the morning of the fair we plugged it in, and it began {1} so loudly that a judge dropped her coffee. Smoke poured out the side, and the whole gym smelled like burnt {2}. Instead of running away, the crowd moved closer. A small child pointed and shouted {3}, which made everyone cheer. We did not win, but we got a {4} ribbon and a lifetime ban from extension cords.",
-    "blanks": [["a plural noun", "socks"], ["a verb ending in -ing", "humming"], ["a food", "toast"], ["a silly word", "boop"], ["an adjective", "shiny"]]
+    "text": "The science fair was the most exciting event of the semester. My partner and I built a machine that turned socks into electricity, or at least that was the plan. On the morning of the fair we plugged it in, and it began humming so loudly that a judge dropped her coffee. Smoke poured out the side, and the whole gym smelled like burnt toast. Instead of running away, the crowd moved closer. A small child pointed and shouted boop, which made everyone cheer. We did not win, but we got a shiny ribbon and a lifetime ban from extension cords."
   },
   {
     "id": "camping",
     "len": "long",
-    "text": "Our first camping trip began with confidence and ended with a story we still tell at dinner. We forgot the tent poles, so we built a shelter out of branches and a {0}. At dusk a curious {1} wandered into camp and stole our entire supply of {2}. We chased it through the woods for an hour, {3} and tripping over roots in the dark. When we finally gave up and came back, the animal was asleep in our shelter, snoring like a {4} engine. We slept in the car that night and decided the forest had won fair and square.",
-    "blanks": [["a noun", "bedsheet"], ["an animal", "badger"], ["a food", "granola"], ["a verb ending in -ing", "shrieking"], ["an adjective", "rusty"]]
+    "text": "Our first camping trip began with confidence and ended with a story we still tell at dinner. We forgot the tent poles, so we built a shelter out of branches and a bedsheet. At dusk a curious badger wandered into camp and stole our entire supply of granola. We chased it through the woods for an hour, shrieking and tripping over roots in the dark. When we finally gave up and came back, the animal was asleep in our shelter, snoring like a rusty engine. We slept in the car that night and decided the forest had won fair and square."
   },
   {
     "id": "toast",
     "len": "long",
-    "text": "I was asked to give a toast at my cousin's wedding, and I prepared for weeks. On the big day I stood up, tapped my glass with a {0}, and realized my notes were actually a grocery list. I read it anyway. I spoke with great feeling about eggs, paper towels, and {1}. Halfway through, the band started {2} behind me, which made it sound oddly romantic. The guests were moved. My aunt cried. The groom called it the most {3} speech he had ever heard. Now everyone in the family asks me to read lists aloud at parties, usually right after dessert and a slice of {4}.",
-    "blanks": [["a noun", "spatula"], ["a plural noun", "lemons"], ["a verb ending in -ing", "drumming"], ["an adjective", "honest"], ["a food", "cheesecake"]]
+    "text": "I was asked to give a toast at my cousin's wedding, and I prepared for weeks. On the big day I stood up, tapped my glass with a spatula, and realized my notes were actually a grocery list. I read it anyway. I spoke with great feeling about eggs, paper towels, and lemons. Halfway through, the band started drumming behind me, which made it sound oddly romantic. The guests were moved. My aunt cried. The groom called it the most honest speech he had ever heard. Now everyone in the family asks me to read lists aloud at parties, usually right after dessert and a slice of cheesecake."
   },
   {
     "id": "space",
     "len": "long",
-    "text": "The mission to Mars was going smoothly until the captain discovered that someone had packed nothing but {0} for the entire trip. The crew held an emergency meeting in the control room. The engineer suggested growing {1} in the cargo bay. The pilot proposed {2} until the hunger went away. The ship computer, which was surprisingly {3}, calculated that a nearby asteroid was made almost entirely of {4}. Two days later the crew landed, filled every storage bin, and threw a party that could be heard across the solar system. Mission control later listed the event as a {5} success.",
-    "blanks": [["a plural noun", "crackers"], ["a plural noun", "mushrooms"], ["a verb ending in -ing", "napping"], ["an adjective", "sarcastic"], ["a food", "cheddar"], ["an adjective", "spectacular"]]
+    "text": "The mission to Mars was going smoothly until the captain discovered that someone had packed nothing but crackers for the entire trip. The crew held an emergency meeting in the control room. The engineer suggested growing mushrooms in the cargo bay. The pilot proposed napping until the hunger went away. The ship computer, which was surprisingly sarcastic, calculated that a nearby asteroid was made almost entirely of cheddar. Two days later the crew landed, filled every storage bin, and threw a party that could be heard across the solar system. Mission control later listed the event as a spectacular success."
   },
   {
     "id": "cookoff",
     "len": "long",
-    "text": "The annual cooking competition is serious business in our building. This year the theme was comfort food, and every neighbor brought their best dish. Mrs. Park made a stew so rich it could cure a {0}. The twins on the third floor made a towering pile of {1} held together with honey. I panicked and arrived with a bowl of {2}, decorated with a single {3} on top. The judges tasted everything in silence. Then they announced a tie between the stew and my bowl, mostly because it was the most {4} thing they had ever eaten. I am still not sure that was a compliment.",
-    "blanks": [["a noun", "headache"], ["a plural noun", "pancakes"], ["a food", "oatmeal"], ["a noun", "pinecone"], ["an adjective", "mysterious"]]
+    "text": "The annual cooking competition is serious business in our building. This year the theme was comfort food, and every neighbor brought their best dish. Mrs. Park made a stew so rich it could cure a headache. The twins on the third floor made a towering pile of pancakes held together with honey. I panicked and arrived with a bowl of oatmeal, decorated with a single pinecone on top. The judges tasted everything in silence. Then they announced a tie between the stew and my bowl, mostly because it was the most mysterious thing they had ever eaten. I am still not sure that was a compliment."
   },
   {
     "id": "museum",
     "len": "long",
-    "text": "Last spring I spent a quiet afternoon at the city museum, hoping to feel cultured. In the first gallery a guide explained that ancient people used {0} as money. In the second gallery a statue of a {1} seemed to follow me with its eyes. I kept walking and found a room full of paintings of {2}, which felt oddly personal. Near the exit a security guard was {3} to soft music, and nobody seemed to mind. I bought a postcard, a {4} magnet, and a pencil shaped like a {5}. I left feeling very cultured indeed, and slightly confused.",
-    "blanks": [["a plural noun", "seashells"], ["an animal", "walrus"], ["a plural noun", "teapots"], ["a verb ending in -ing", "waltzing"], ["an adjective", "wobbly"], ["a food", "carrot"]]
+    "text": "Last spring I spent a quiet afternoon at the city museum, hoping to feel cultured. In the first gallery a guide explained that ancient people used seashells as money. In the second gallery a statue of a walrus seemed to follow me with its eyes. I kept walking and found a room full of paintings of teapots, which felt oddly personal. Near the exit a security guard was waltzing to soft music, and nobody seemed to mind. I bought a postcard, a wobbly magnet, and a pencil shaped like a carrot. I left feeling very cultured indeed, and slightly confused."
   }
 ]

@@ -5,8 +5,6 @@ import {
   NAME_MAX,
   wpmOf,
   type C2S,
-  type Len,
-  type MyBlank,
   type PublicPlayer,
   type S2C,
 } from "../shared/protocol.ts";
@@ -415,17 +413,11 @@ function onState(s: State) {
 
 // ---------- lobby ----------
 
-let lobbyEls: {
-  plist: HTMLElement;
-  blanks: HTMLElement;
-  lenBox: HTMLElement;
-  startBox: HTMLElement;
-  count: HTMLElement;
-} | null = null;
-let blankKey = "";
+let lobbyEls: { plist: HTMLElement; startBox: HTMLElement; count: HTMLElement } | null = null;
 
 function renderLobby() {
   const link = `${location.origin}/${code}`;
+  const linkEl = h("input", { class: "field link", value: link, readOnly: true, "aria-label": "Room link" });
   const copyBtn = h(
     "button",
     {
@@ -443,41 +435,23 @@ function renderLobby() {
     },
     "Copy link",
   );
-  const linkEl = h("input", { class: "field link", value: link, readOnly: true, "aria-label": "Room link" });
   lobbyEls = {
     plist: h("ul", { class: "plist" }),
-    blanks: h("div", { class: "blanks" }),
-    lenBox: h("div", { class: "lenbox" }),
     startBox: h("div", { class: "startbox" }),
     count: h("span", { class: "muted" }),
   };
-  blankKey = "";
   mount(
     "lobby",
     h(
       "section",
-      { class: "lobby" },
-      h(
-        "div",
-        { class: "card share" },
-        h("div", {}, h("div", { class: "lbl" }, "Room code"), h("div", { class: "code-big" }, code)),
-        h("div", { class: "sharelink" }, linkEl, copyBtn),
-      ),
-      h(
-        "div",
-        { class: "cols" },
-        h("div", { class: "card" }, h("h2", {}, "Players ", lobbyEls.count), lobbyEls.plist),
-        h(
-          "div",
-          { class: "card" },
-          h("h2", {}, "Your words"),
-          h("p", { class: "muted small" }, "Fill in the blanks. Nobody sees the story until the race starts."),
-          lobbyEls.blanks,
-          h("h2", { class: "mt" }, "Passage length"),
-          lobbyEls.lenBox,
-          lobbyEls.startBox,
-        ),
-      ),
+      { class: "card lobby" },
+      h("div", { class: "lbl" }, "Room code"),
+      h("div", { class: "code-big" }, code),
+      h("div", { class: "sharelink" }, linkEl, copyBtn),
+      h("h2", { class: "mt" }, "Players ", lobbyEls.count),
+      lobbyEls.plist,
+      lobbyEls.startBox,
+      h("p", { class: "muted small center" }, h("a", { href: "/", onclick: goHome }, "Leave room")),
     ),
   );
   updateLobby();
@@ -486,7 +460,7 @@ function renderLobby() {
 function updateLobby() {
   if (!st || !lobbyEls) return;
   const host = isHost();
-  const { plist, blanks, lenBox, startBox, count } = lobbyEls;
+  const { plist, startBox, count } = lobbyEls;
   count.textContent = `${st.players.length}/10`;
   plist.replaceChildren(
     ...st.players.map((p) =>
@@ -497,7 +471,6 @@ function updateLobby() {
         h("span", { class: "pname" }, p.name),
         p.id === st!.host && h("span", { class: "tag" }, "host"),
         p.id === you && h("span", { class: "tag ghost" }, "you"),
-        h("span", { class: `ready ${p.ready ? "ok" : ""}` }, p.ready ? "ready" : "writing…"),
         host &&
           p.id !== you &&
           h(
@@ -513,95 +486,16 @@ function updateLobby() {
       ),
     ),
   );
-
-  // Rebuild blank inputs only when the assignment changes, so typing in
-  // them isn't interrupted by other players' updates.
-  const key = st.blanks.map((b) => `${b.j}:${b.hint}`).join("|");
-  if (key !== blankKey) {
-    blankKey = key;
-    blanks.replaceChildren(
-      ...(st.blanks.length
-        ? st.blanks.map((b) => blankField(b))
-        : [h("p", { class: "muted small" }, "No blanks left for you this round. Enjoy the surprise.")]),
-    );
-  } else {
-    for (const b of st.blanks) {
-      const ok = blanks.querySelector<HTMLElement>(`[data-ok="${b.j}"]`);
-      const inp = blanks.querySelector<HTMLInputElement>(`input[data-j="${b.j}"]`);
-      if (ok && inp) ok.hidden = !b.word || b.word !== inp.value.toLowerCase();
-    }
-  }
-
   if (host) {
-    const lens: Len[] = ["short", "medium", "long"];
-    const words = { short: "~30 words", medium: "~60 words", long: "~100 words" };
-    lenBox.replaceChildren(
-      h(
-        "div",
-        { class: "seg", role: "radiogroup", "aria-label": "Passage length" },
-        ...lens.map((l) =>
-          h(
-            "button",
-            {
-              role: "radio",
-              "aria-checked": String(st!.len === l),
-              class: st!.len === l ? "on" : "",
-              onclick: () => send({ t: "len", v: l }),
-            },
-            h("b", {}, l[0].toUpperCase() + l.slice(1)),
-            h("small", {}, words[l]),
-          ),
-        ),
-      ),
-    );
-    const waiting = st.players.filter((p) => !p.ready).length;
-    startBox.replaceChildren(
-      h("button", { id: "start", class: "btn primary big", onclick: () => send({ t: "start" }) }, "Start race"),
-      h(
-        "p",
-        { class: "muted small" },
-        waiting ? `${waiting} still writing. Empty blanks get a default word. ` : "Everyone's ready. ",
-        h("kbd", {}, "Enter"),
-        " to start",
-      ),
-    );
+    if (!startBox.querySelector("#start")) {
+      startBox.replaceChildren(
+        h("button", { id: "start", class: "btn primary big", onclick: () => send({ t: "start" }) }, "Start race"),
+        h("p", { class: "muted small" }, "Press ", h("kbd", {}, "Enter"), " to start"),
+      );
+    }
   } else {
-    lenBox.replaceChildren(h("p", { class: "muted" }, `${cap(st.len)} passage · the host picks`));
     startBox.replaceChildren(h("p", { class: "muted waiting" }, "Waiting for the host to start…"));
   }
-}
-
-function blankField(b: MyBlank) {
-  const inp = h("input", {
-    class: "field",
-    value: b.word ?? "",
-    maxLength: 15,
-    autocomplete: "off",
-    autocapitalize: "off",
-    spellcheck: false,
-    placeholder: b.hint,
-    "data-j": String(b.j),
-    "aria-label": b.hint,
-  });
-  const ok = h("span", { class: "okmark", "data-ok": String(b.j), hidden: !b.word, "aria-label": "saved" }, "✓");
-  const commit = () => {
-    const w = inp.value;
-    if (w && /^[A-Za-z]{1,15}$/.test(w)) send({ t: "w", j: b.j, w });
-  };
-  inp.addEventListener("input", () => {
-    inp.value = inp.value.replace(/[^A-Za-z]/g, "");
-    ok.hidden = true;
-  });
-  inp.addEventListener("change", commit);
-  inp.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    commit();
-    const all = [...document.querySelectorAll<HTMLInputElement>(".blanks input")];
-    const next = all[all.indexOf(inp) + 1];
-    (next ?? byId("start"))?.focus();
-  });
-  return h("label", { class: "blank" }, h("span", { class: "lbl" }, b.hint), h("span", { class: "inrow" }, inp, ok));
 }
 
 addEventListener("keydown", (e) => {
@@ -639,6 +533,7 @@ let raceEls: {
   wpm: HTMLElement;
   acc: HTMLElement;
   msg: HTMLElement;
+  home: HTMLButtonElement;
 } | null = null;
 let shift = -1;
 
@@ -691,6 +586,7 @@ function renderRace() {
     wpm: h("b", {}, "0"),
     acc: h("b", {}, "100"),
     msg: h("p", { class: "rmsg", "aria-live": "polite" }),
+    home: h("button", { class: "btn", hidden: true, onclick: goHome }, "Back to home"),
   };
   const e = raceEls;
   e.ptext.append(e.done, e.bad, e.cur, e.rest);
@@ -720,6 +616,7 @@ function renderRace() {
         h("div", { class: "stat" }, e.acc, h("span", {}, "% accuracy")),
       ),
       e.msg,
+      h("div", {}, e.home),
     ),
   );
   buildLanes();
@@ -825,6 +722,7 @@ function updateRaceMsg() {
     msg += `${msg ? " · " : ""}Race ends in ${left}s`;
   }
   if (raceEls.msg.textContent !== msg) raceEls.msg.textContent = msg;
+  raceEls.home.hidden = !p || p.status === "racing";
 }
 
 function canType() {
@@ -1058,11 +956,17 @@ function updateResults() {
       ),
     ),
   );
-  const again = isHost()
-    ? h("button", { class: "btn primary big", onclick: () => send({ t: "again" }) }, "Race again")
-    : h("p", { class: "muted waiting" }, "Waiting for the host to start the next race…");
+  // Host: Tab lands on "Race again" first, Enter fires it.
+  const again = h(
+    "div",
+    { class: "again" },
+    isHost()
+      ? h("button", { class: "btn primary big", onclick: () => send({ t: "again" }) }, "Race again")
+      : h("p", { class: "muted waiting" }, "Waiting for the host to start the next race…"),
+    h("button", { class: "btn big", onclick: goHome }, "Back to home"),
+  );
   sec.replaceChildren(
-    h("div", { class: "card" }, h("h1", {}, "Results"), table, chart(rows), h("div", { class: "again" }, again)),
+    h("div", { class: "card" }, h("h1", {}, "Results"), table, chart(rows), again),
   );
 }
 
@@ -1073,6 +977,7 @@ function chart(rows: PublicPlayer[]) {
     H = 160,
     P = 28;
   const series = rows
+    .filter((p) => !p.flagged)
     .map((p) => {
       const s = (race!.samples.get(p.id) ?? []).filter(([t]) => t >= 2000 && (!p.ms || t < p.ms));
       const pts = s.map(([t, i]) => [t, wpmOf(i, t)] as [number, number]);
@@ -1083,7 +988,7 @@ function chart(rows: PublicPlayer[]) {
   if (!series.length) return null;
   const maxT = Math.max(...series.flatMap((x) => x.pts.map((q) => q[0])));
   const top = Math.max(40, ...series.flatMap((x) => x.pts.map((q) => q[1])));
-  const step = top > 120 ? 50 : 20;
+  const step = top > 300 ? 100 : top > 120 ? 50 : 20;
   const maxW = Math.ceil(top / step) * step;
   const sx = (t: number) => P + ((t - 2000) / Math.max(1, maxT - 2000)) * (W - P - 8);
   const sy = (w: number) => H - 20 - (w / maxW) * (H - 32);
@@ -1123,7 +1028,6 @@ function ordinal(n: number) {
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 function toast(msg: string) {

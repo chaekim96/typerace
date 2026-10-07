@@ -7,7 +7,6 @@ export type Status = "idle" | "racing" | "done" | "dnf" | "watching";
 
 export const MAX_PLAYERS = 10;
 export const NAME_MAX = 16;
-export const WORD_RE = /^[A-Za-z]{1,15}$/;
 export const COUNTDOWN_MS = 3000;
 export const START_LEAD_MS = 3400; // countdown + delivery slack
 export const GRACE_MS = 10_000; // rejoin window
@@ -19,7 +18,6 @@ export interface PublicPlayer {
   name: string;
   conn: boolean;
   status: Status;
-  ready: boolean; // filled all assigned blanks
   pos: number;
   place?: number;
   wpm?: number;
@@ -28,18 +26,10 @@ export interface PublicPlayer {
   flagged?: boolean;
 }
 
-export interface MyBlank {
-  j: number;
-  hint: string;
-  word?: string;
-}
-
 // client -> server
 export type C2S =
   | { t: "hello"; name: string; pid: string }
   | { t: "ping"; c: number }
-  | { t: "w"; j: number; w: string }
-  | { t: "len"; v: Len }
   | { t: "start" }
   | { t: "p"; i: number }
   | { t: "fin"; ms: number; keys: number; errs: number }
@@ -54,9 +44,7 @@ export type S2C =
       t: "state";
       phase: Phase;
       host: string;
-      len: Len;
       players: PublicPlayer[];
-      blanks: MyBlank[];
       raceId: number;
       endsAt?: number; // server time the race force-ends (after a winner)
     }

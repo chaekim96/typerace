@@ -7,11 +7,9 @@ import {
   MAX_WPM,
   NAME_MAX,
   START_LEAD_MS,
-  WORD_RE,
   wpmOf,
   type C2S,
   type Len,
-  type MyBlank,
   type Phase,
   type PublicPlayer,
   type S2C,
@@ -26,7 +24,6 @@ interface Story {
   id: string;
   len: Len;
   text: string;
-  blanks: [string, string][];
 }
 
 const STORIES = stories as Story[];
@@ -64,7 +61,7 @@ interface Player {
   id: string; // public
   pid: string; // secret, per browser tab, used to rejoin
   name: string;
-  seq: number; // join order, for host hand-off and blank assignment
+  seq: number; // join order, for host hand-off
   ws: WebSocket | null;
   status: Status;
   pos: number;
@@ -86,11 +83,8 @@ export class Room extends DurableObject<Env> {
   seq = 0;
   host = "";
   phase: Phase = "lobby";
-  len: Len = "short";
   story!: Story;
   recent: string[] = [];
-  words: ({ by: string; w: string } | undefined)[] = [];
-  owner: (string | null)[] = [];
   raceId = 0;
   text = "";
   startAt = 0;
@@ -101,7 +95,6 @@ export class Room extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    this.pickStory();
   }
 
   async fetch(req: Request): Promise<Response> {
@@ -183,7 +176,6 @@ export class Room extends DurableObject<Env> {
         lastP: { t: 0, i: 0 },
       };
       this.players.push(p);
-      if (this.phase === "lobby") this.assignBlanks();
     }
     if (!this.host) this.host = p.id;
     this.sendTo(ws, { t: "welcome", you: p.id });
@@ -222,7 +214,6 @@ export class Room extends DurableObject<Env> {
     this.players = this.players.filter((x) => x !== p);
     this.handOffHost(p);
     if (this.players.length === 0) return this.reset();
-    if (this.phase === "lobby") this.assignBlanks();
     if (this.phase === "race") this.maybeEndRace();
     this.broadcastState();
   }
@@ -238,7 +229,6 @@ export class Room extends DurableObject<Env> {
     this.players = [];
     this.host = "";
     this.phase = "lobby";
-    this.pickStory();
   }
 
   startIdleWatch() {
@@ -264,21 +254,6 @@ export class Room extends DurableObject<Env> {
   handle(me: Player, msg: C2S) {
     const isHost = me.id === this.host;
     switch (msg.t) {
-      case "w": {
-        if (this.phase !== "lobby" || this.owner[msg.j] !== me.id) return;
-        const w = String(msg.w ?? "");
-        if (!WORD_RE.test(w)) return this.sendTo(me.ws!, { t: "err", m: "Letters only, 1 to 15 characters." });
-        this.words[msg.j] = { by: me.id, w: w.toLowerCase() };
-        return this.broadcastState();
-      }
-      case "len": {
-        if (!isHost || this.phase !== "lobby" || !["short", "medium", "long"].includes(msg.v)) return;
-        if (msg.v === this.len) return;
-        this.len = msg.v;
-        this.pickStory();
-        this.assignBlanks();
-        return this.broadcastState();
-      }
       case "kick": {
         if (!isHost || msg.id === me.id) return;
         const p = this.players.find((x) => x.id === msg.id);
@@ -305,50 +280,18 @@ export class Room extends DurableObject<Env> {
 
   // ---- lobby ----
 
+  // Any length, at random; avoid the last few stories this room played.
   pickStory() {
-    const pool = STORIES.filter((s) => s.len === this.len && !this.recent.includes(s.id));
+    const pool = STORIES.filter((s) => !this.recent.includes(s.id));
     this.story = pool[Math.floor(Math.random() * pool.length)];
-    this.recent = [...this.recent, this.story.id].slice(-4);
-    this.words = [];
-    this.owner = [];
-  }
-
-  // Each player fills one or two blanks. Blanks someone already filled stay
-  // theirs; the rest go round-robin to whoever has the fewest, in join order.
-  assignBlanks() {
-    const present = new Set(this.players.map((p) => p.id));
-    const count = new Map(this.players.map((p) => [p.id, 0]));
-    const B = this.story.blanks.length;
-    this.owner = new Array(B).fill(null);
-    for (let j = 0; j < B; j++) {
-      const w = this.words[j];
-      if (w && present.has(w.by)) {
-        this.owner[j] = w.by;
-        count.set(w.by, count.get(w.by)! + 1);
-      } else this.words[j] = undefined;
-    }
-    const order = [...this.players].sort((a, b) => a.seq - b.seq);
-    for (let j = 0; j < B; j++) {
-      if (this.owner[j]) continue;
-      let best: Player | undefined;
-      for (const p of order) {
-        const c = count.get(p.id)!;
-        if (c < 2 && (!best || c < count.get(best.id)!)) best = p;
-      }
-      if (!best) break;
-      this.owner[j] = best.id;
-      count.set(best.id, count.get(best.id)! + 1);
-    }
-  }
-
-  buildText() {
-    return this.story.text.replace(/\{(\d)\}/g, (_, j) => this.words[+j]?.w ?? this.story.blanks[+j][1]);
+    this.recent = [...this.recent, this.story.id].slice(-6);
   }
 
   startRace() {
     this.raceId++;
     this.phase = "race";
-    this.text = this.buildText();
+    this.pickStory();
+    this.text = this.story.text;
     this.startAt = Date.now() + START_LEAD_MS;
     this.endsAt = undefined;
     for (const p of this.players) {
@@ -435,8 +378,6 @@ export class Room extends DurableObject<Env> {
       p.pos = 0;
       p.place = p.wpm = p.acc = p.ms = p.flagged = undefined;
     }
-    this.pickStory();
-    this.assignBlanks();
     this.broadcastState();
   }
 
@@ -444,13 +385,11 @@ export class Room extends DurableObject<Env> {
 
   publicPlayers(): PublicPlayer[] {
     return this.players.map((p) => {
-      const mine = this.owner.flatMap((o, j) => (o === p.id ? [j] : []));
       return {
         id: p.id,
         name: p.name,
         conn: !!p.ws,
         status: p.status,
-        ready: mine.every((j) => this.words[j]),
         pos: p.pos,
         place: p.place,
         wpm: p.wpm,
@@ -465,19 +404,11 @@ export class Room extends DurableObject<Env> {
     const players = this.publicPlayers();
     for (const p of this.players) {
       if (!p.ws) continue;
-      const blanks: MyBlank[] =
-        this.phase === "lobby"
-          ? this.owner.flatMap((o, j) =>
-              o === p.id ? [{ j, hint: this.story.blanks[j][0], word: this.words[j]?.w }] : [],
-            )
-          : [];
       this.sendTo(p.ws, {
         t: "state",
         phase: this.phase,
         host: this.host,
-        len: this.len,
         players,
-        blanks,
         raceId: this.raceId,
         endsAt: this.endsAt,
       });

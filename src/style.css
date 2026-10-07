@@ -180,7 +180,6 @@ main {
   border-color: var(--faint);
 }
 .btn:focus-visible,
-.seg button:focus-visible,
 .x:focus-visible {
   outline: 3px solid var(--accent-soft);
   outline-offset: 1px;
@@ -266,15 +265,12 @@ main {
 
 /* ---- lobby ---- */
 .lobby {
-  display: grid;
-  gap: 16px;
+  max-width: 520px;
+  margin: 2vh auto 0;
 }
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
+.lobby .sharelink {
+  margin-top: 12px;
+  max-width: none;
 }
 .sharelink {
   display: flex;
@@ -285,12 +281,6 @@ main {
 .link {
   font-family: var(--mono);
   font-size: 0.85rem;
-}
-.cols {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 16px;
-  align-items: start;
 }
 .plist {
   list-style: none;
@@ -340,15 +330,6 @@ main {
   background: transparent;
   border: 1px solid var(--line);
 }
-.ready {
-  margin-left: auto;
-  font-size: 0.8rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.ready.ok {
-  color: var(--ok);
-}
 .x {
   border: 0;
   background: none;
@@ -362,48 +343,6 @@ main {
 .x:hover {
   color: var(--err);
   background: var(--err-bg);
-}
-.blanks {
-  display: grid;
-  gap: 10px;
-}
-.inrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.okmark {
-  color: var(--ok);
-  font-weight: 700;
-  width: 1em;
-}
-.okmark[hidden] {
-  display: inline-block;
-  visibility: hidden;
-}
-.seg {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.seg button {
-  font: inherit;
-  display: grid;
-  gap: 0;
-  padding: 8px 6px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--fg);
-  cursor: pointer;
-}
-.seg button small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.seg button.on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 .startbox {
   margin-top: 1.5rem;
@@ -655,15 +594,19 @@ main {
 }
 .again {
   margin-top: 1.5rem;
-  max-width: 320px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 480px;
+}
+.again .waiting {
+  margin: 0;
+}
+.rmsg + div .btn {
+  margin-top: 4px;
 }
 
 /* ---- small windows ---- */
-@media (max-width: 760px) {
-  .cols {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 600px) {
   .top {
     flex-direction: column;

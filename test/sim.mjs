@@ -83,44 +83,20 @@ const dup = await new Bot("ana", code).open();
 assert.match(dup.last("err").m, /taken/);
 pass("duplicate nickname (case-insensitive) rejected");
 
-// Blanks: 3 players, each gets 1-2, all blanks covered
-await a.waitFor((x) => x.state.players.length === 3);
-const total = [a, b, c].reduce((n, x) => n + x.state.blanks.length, 0);
-assert.ok(total >= 3 && total <= 6, `blanks assigned: ${total}`);
-for (const x of [a, b, c]) assert.ok(x.state.blanks.length >= 1 && x.state.blanks.length <= 2);
-pass(`${total} blanks split 1-2 per player`);
-
-// Non-host can't change length or start
-b.send({ t: "len", v: "long" });
+// Non-host can't start
 b.send({ t: "start" });
 await sleep(150);
-assert.equal(a.state.len, "short");
 assert.equal(a.state.phase, "lobby");
-pass("non-host can't change length or start");
-
-a.send({ t: "len", v: "medium" });
-await a.waitFor((x) => x.state.len === "medium");
-await b.waitFor((x) => x.state.len === "medium");
-pass("host changes length (new story, blanks reassigned)");
-
-// Fill words (one invalid)
-const myWord = { [a.name]: "zebra", [b.name]: "kumquat", [c.name]: "wiggly" };
-b.send({ t: "w", j: b.state.blanks[0].j, w: "no spaces" });
-await b.waitFor((x) => x.last("err")?.m.includes("Letters only"));
-pass("invalid word rejected (letters only)");
-for (const x of [a, b, c]) for (const bl of x.state.blanks) x.send({ t: "w", j: bl.j, w: myWord[x.name] });
-await a.waitFor((x) => x.state.players.every((p) => p.ready));
-pass("all players marked ready after filling blanks");
+pass("non-host can't start");
 
 // Start: all get the same text and start time, before startAt
 a.send({ t: "start" });
 await Promise.all([a, b, c].map((x) => x.waitFor((y) => y.race)));
 const { text, startAt } = a.race;
 assert.ok([b, c].every((x) => x.race.text === text && x.race.startAt === startAt));
-for (const w of Object.values(myWord)) assert.ok(text.includes(w), `story contains ${w}`);
 assert.ok(startAt - Date.now() > 2500, "start is in the future (countdown)");
 assert.ok(!/[{}]/.test(text));
-pass(`synced start: same text (${text.split(" ").length} words) + startAt for all, includes players' words`);
+pass(`synced start: same text (${text.split(" ").length} words) + startAt for all`);
 
 // Early progress before startAt is ignored
 a.send({ t: "p", i: 5 });
@@ -194,8 +170,28 @@ pass("host can kick; kicked player can't rejoin");
 
 a.send({ t: "again" });
 await b2.waitFor((x) => x.state.phase === "lobby");
-assert.ok(b2.state.blanks.length >= 1);
-pass("Race again -> back to lobby with a fresh story");
+pass("Race again -> back to lobby");
+
+// Lengths are random across races (not fixed by the host)
+const lens = new Set();
+for (let k = 0; k < 6; k++) {
+  b2.race = null;
+  a.send({ t: "start" });
+  await b2.waitFor((x) => x.race);
+  const words = b2.race.text.split(" ").length;
+  lens.add(words < 45 ? "short" : words < 85 ? "medium" : "long");
+  // End fast: instant finishes are flagged DNF, which still ends the race.
+  await sleep(b2.race.startAt - Date.now() + 10);
+  for (const x of [a, b2]) {
+    x.send({ t: "p", i: b2.race.text.length });
+    x.send({ t: "fin", ms: 600_000, keys: 1, errs: 0 });
+  }
+  await a.waitFor((x) => x.state.phase === "results");
+  a.send({ t: "again" });
+  await a.waitFor((x) => x.state.phase === "lobby");
+}
+assert.ok(lens.size >= 2, `lengths seen: ${[...lens]}`);
+pass(`passage length varies race to race (${[...lens].join(", ")})`);
 
 a.close();
 await b2.waitFor((x) => x.state.host === b2.you, 13000);
