@@ -9,6 +9,7 @@ import {
   START_LEAD_MS,
   wpmOf,
   type C2S,
+  type Board,
   type LeaderRow,
   type Len,
   type Phase,
@@ -40,8 +41,8 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/api/leaderboard" && req.method === "GET") {
-      const rows = await board(env).top(BOARD_SIZE);
-      return Response.json(rows, { headers: { "Cache-Control": "no-store" } });
+      const data = await board(env).board(BOARD_SIZE);
+      return Response.json(data, { headers: { "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/api/new" && req.method === "POST") {
       // ?unranked=1 keeps test bots (npm run sim) off the real leaderboard.
@@ -71,19 +72,25 @@ function board(env: Env) {
   return env.LEADERBOARD.get(env.LEADERBOARD.idFromName("global"));
 }
 
-// Site-wide best WPM per nickname (case-insensitive), all time.
+// Weekly class leaderboard: best WPM per nickname (case-insensitive) for
+// the current week, Monday 12am Pacific to the next. Old weeks are kept, so
+// we can show last week's champion.
 export class Leaderboard extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS best (
-      key TEXT PRIMARY KEY, name TEXT NOT NULL, wpm INTEGER NOT NULL, acc REAL NOT NULL, at INTEGER NOT NULL)`);
+    ctx.storage.sql.exec(`DROP TABLE IF EXISTS best`); // pre-weekly schema (never deployed)
+    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS weekly (
+      week TEXT NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL,
+      wpm INTEGER NOT NULL, acc REAL NOT NULL, at INTEGER NOT NULL,
+      PRIMARY KEY (week, key))`);
   }
 
   submit(name: string, wpm: number, acc: number) {
     this.ctx.storage.sql.exec(
-      `INSERT INTO best (key, name, wpm, acc, at) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(key) DO UPDATE SET name = excluded.name, wpm = excluded.wpm, acc = excluded.acc, at = excluded.at
-       WHERE excluded.wpm > best.wpm OR (excluded.wpm = best.wpm AND excluded.acc > best.acc)`,
+      `INSERT INTO weekly (week, key, name, wpm, acc, at) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(week, key) DO UPDATE SET name = excluded.name, wpm = excluded.wpm, acc = excluded.acc, at = excluded.at
+       WHERE excluded.wpm > weekly.wpm OR (excluded.wpm = weekly.wpm AND excluded.acc > weekly.acc)`,
+      weekOf(Date.now()),
       name.toLowerCase(),
       name,
       wpm,
@@ -92,14 +99,33 @@ export class Leaderboard extends DurableObject<Env> {
     );
   }
 
-  top(n: number): LeaderRow[] {
-    return this.ctx.storage.sql
-      .exec<{ name: string; wpm: number; acc: number; at: number }>(
-        "SELECT name, wpm, acc, at FROM best ORDER BY wpm DESC, acc DESC, at ASC LIMIT ?",
-        n,
-      )
-      .toArray();
+  board(n: number): Board {
+    const week = weekOf(Date.now());
+    const rows = (w: string, limit: number) =>
+      this.ctx.storage.sql
+        .exec<LeaderRow & Record<string, SqlStorageValue>>(
+          "SELECT name, wpm, acc, at FROM weekly WHERE week = ? ORDER BY wpm DESC, acc DESC, at ASC LIMIT ?",
+          w,
+          limit,
+        )
+        .toArray();
+    return { week, rows: rows(week, n), lastWeek: rows(weekOf(Date.now() - 7 * 86_400_000), 1)[0] };
   }
+}
+
+// "YYYY-MM-DD" of the Monday starting the week, in Pacific time.
+export function weekOf(ms: number): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    weekday: "short",
+  }).formatToParts(new Date(ms));
+  const get = (t: string) => parts.find((p) => p.type === t)!.value;
+  const dow = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(get("weekday"));
+  const d = new Date(Date.UTC(+get("year"), +get("month") - 1, +get("day") - dow));
+  return d.toISOString().slice(0, 10);
 }
 
 interface Player {
@@ -367,9 +393,11 @@ export class Room extends DurableObject<Env> {
     if (this.phase !== "race" || me.status !== "racing" || !Number.isInteger(i)) return;
     const now = Date.now();
     if (now < this.startAt - 200 || i < 0 || i > this.text.length) return;
-    // Light anti-cheat: progress updates arrive ~10x/s, so a big jump in a
-    // short gap means pasted or scripted input.
-    if (i - me.lastP.i > 25 && now - me.lastP.t < 150) me.flagged = true;
+    // Light anti-cheat: a big jump at an impossible rate (> 480 WPM, i.e.
+    // 0.04 chars/ms) means pasted or scripted input. Judged by rate, not by
+    // gap alone, so a paste after a pause (or on a laggy network) still counts.
+    const jump = i - me.lastP.i;
+    if (jump > 25 && jump / Math.max(1, now - me.lastP.t) > 0.04) me.flagged = true;
     me.lastP = { t: now, i };
     me.pos = i;
     this.broadcast({ t: "p", id: me.id, i }, me);

@@ -59,6 +59,12 @@ export interface LeaderRow {
   at: number; // when it was set (ms epoch)
 }
 
+export interface Board {
+  week: string; // Monday (Pacific) the week started, YYYY-MM-DD
+  rows: LeaderRow[];
+  lastWeek?: LeaderRow; // last week's champion
+}
+
 export function wpmOf(chars: number, ms: number): number {
   return ms > 0 ? chars / 5 / (ms / 60000) : 0;
 }

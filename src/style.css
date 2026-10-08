@@ -231,8 +231,17 @@ main {
   max-width: 440px;
   margin: 16px auto 0;
 }
+.board h2 {
+  margin-bottom: 0;
+}
+.board .sub {
+  margin: 0 0 0.5rem;
+}
 .board .rtable {
   margin-top: 0;
+}
+.board .champ {
+  margin: 0.75rem 0 0;
 }
 .home h1 .code-big {
   font-size: inherit;
@@ -496,6 +505,18 @@ main {
   background: transparent;
   caret-color: transparent;
   cursor: text;
+}
+.tap {
+  max-width: 320px;
+  margin: 0 auto;
+}
+.tap[hidden] {
+  display: none;
+}
+button,
+a,
+.passage {
+  touch-action: manipulation; /* no double-tap zoom delay */
 }
 .count {
   position: absolute;

@@ -39,13 +39,13 @@ class Bot {
   last(t) {
     return this.msgs.findLast((m) => m.t === t);
   }
-  async waitFor(pred, ms = 5000) {
+  async waitFor(pred, ms = 15000) {
     const end = Date.now() + ms;
     while (Date.now() < end) {
       if (pred(this)) return;
       await sleep(20);
     }
-    throw new Error(`${this.name}: timed out waiting`);
+    throw new Error(`${this.name}: timed out waiting; last state ${JSON.stringify(this.state?.players)}`);
   }
   me() {
     return this.state.players.find((p) => p.id === this.you);
@@ -124,7 +124,9 @@ a.send({ t: "fin", ms: Date.now() - startAt, keys: L + 4, errs: 4 });
 await b.waitFor((x) => x.state.players.find((p) => p.id === a.you).status === "done");
 const ana = b.state.players.find((p) => p.id === a.you);
 assert.equal(ana.place, 1);
-assert.ok(ana.wpm > 100 && ana.wpm < 250, `ana wpm ${ana.wpm}`);
+// Compare with the pace Ana actually managed (timers stretch on a busy machine).
+const expected = L / 5 / ((Date.now() - startAt) / 60000);
+assert.ok(ana.wpm > 0 && ana.wpm <= 250 && Math.abs(ana.wpm - expected) / expected < 0.15, `ana wpm ${ana.wpm} vs ~${Math.round(expected)}`);
 assert.ok(ana.acc < 100 && ana.acc > 90);
 assert.ok(b.state.endsAt > Date.now() + 50_000, "60s end timer starts after the winner");
 pass(`Ana finishes 1st at ${ana.wpm} WPM, ${ana.acc}% acc; 60s end timer started`);
@@ -153,7 +155,11 @@ assert.equal(b2.me().status, "racing");
 pass(`Ben reconnects within 10s and keeps progress (pos ${benPos})`);
 
 // Ben finishes -> everyone done -> results
-b2.send({ t: "p", i: L });
+for (let i = benPos; i < L; ) {
+  i = Math.min(L, i + 3); // ~360 WPM bursts: under the paste threshold
+  b2.send({ t: "p", i });
+  await sleep(100);
+}
 b2.send({ t: "fin", ms: Date.now() - startAt, keys: L, errs: 0 });
 await a.waitFor((x) => x.state.phase === "results");
 const ranked = a.state.players;
@@ -202,10 +208,12 @@ pass("host leaves -> next player becomes host (after 10s grace)");
 {
   const r = await fetch(`${BASE}/api/leaderboard`);
   assert.equal(r.status, 200);
-  const rows = await r.json();
+  const { week, rows } = await r.json();
+  assert.match(week, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(new Date(`${week}T12:00:00Z`).getUTCDay(), 1, "week starts on Monday");
   assert.ok(Array.isArray(rows) && rows.length <= 10);
   assert.ok(!rows.some((x) => ["ana", "ben", "cy"].includes(x.name.toLowerCase()) && x.wpm === ana.wpm));
-  pass(`leaderboard responds (${rows.length} rows); sim bots stayed off it`);
+  pass(`weekly leaderboard (week of ${week}, ${rows.length} rows); sim bots stayed off it`);
 }
 
 b2.close();

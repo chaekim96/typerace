@@ -5,7 +5,7 @@ import {
   NAME_MAX,
   wpmOf,
   type C2S,
-  type LeaderRow,
+  type Board,
   type PublicPlayer,
   type S2C,
 } from "../shared/protocol.ts";
@@ -351,12 +351,17 @@ function showHome(msg = "") {
 
 function leaderboard() {
   const body = h("div", { class: "muted small" }, "Loading…");
-  const sec = h("section", { class: "card board" }, h("h2", {}, "Fastest typists"), body);
+  const sub = h("p", { class: "muted small sub" }, "Resets Monday 12am PT");
+  const sec = h("section", { class: "card board" }, h("h2", {}, "This week's fastest"), sub, body);
   fetch("/api/leaderboard")
-    .then((r) => (r.ok ? (r.json() as Promise<LeaderRow[]>) : Promise.reject()))
-    .then((rows) => {
+    .then((r) => (r.ok ? (r.json() as Promise<Board>) : Promise.reject()))
+    .then(({ week, rows, lastWeek }) => {
+      const monday = new Date(`${week}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      sub.textContent = `Week of ${monday} · resets Monday 12am PT`;
+      const champ =
+        lastWeek && h("p", { class: "muted small champ" }, "Last week's champ: ", h("b", {}, lastWeek.name), ` · ${lastWeek.wpm} WPM`);
       if (!rows.length) {
-        body.textContent = "No races yet. Finish one to claim the top spot.";
+        body.replaceWith(h("p", { class: "muted small" }, "No races yet this week. Finish one to take the top spot."), champ || "");
         return;
       }
       const mine = nick.toLowerCase();
@@ -380,6 +385,7 @@ function leaderboard() {
             ),
           ),
         ),
+        champ || "",
       );
     })
     .catch(() => (body.textContent = "Leaderboard unavailable right now."));
@@ -575,6 +581,7 @@ let raceEls: {
   acc: HTMLElement;
   msg: HTMLElement;
   home: HTMLButtonElement;
+  tap: HTMLButtonElement;
 } | null = null;
 let shift = -1;
 
@@ -614,7 +621,13 @@ function renderRace() {
     "aria-label": "Type the passage here",
     disabled: true,
   });
+  const tap = h(
+    "button",
+    { class: "btn primary big tap", hidden: true, onclick: () => input.focus() },
+    "Tap to type",
+  );
   raceEls = {
+    tap,
     lanes: h("div", { class: "lanes", role: "list" }),
     passage: h("div", { class: "passage" }),
     ptext: h("div", { class: "ptext", "aria-hidden": "true" }),
@@ -633,6 +646,8 @@ function renderRace() {
   e.ptext.append(e.done, e.bad, e.cur, e.rest);
   e.passage.append(e.ptext, e.input, e.count);
   e.passage.addEventListener("pointerdown", () => setTimeout(() => e.input.focus()));
+  input.addEventListener("focus", syncTapHint);
+  input.addEventListener("blur", syncTapHint);
   input.addEventListener("input", onType);
   input.addEventListener("paste", (ev) => ev.preventDefault());
   input.addEventListener("drop", (ev) => ev.preventDefault());
@@ -650,6 +665,7 @@ function renderRace() {
       { class: "race" },
       e.lanes,
       e.passage,
+      e.tap,
       h(
         "div",
         { class: "stats" },
@@ -668,6 +684,7 @@ function renderRace() {
     updateStats();
   } else {
     e.passage.classList.add("pre");
+    syncInput();
     if (!ticking) {
       ticking = true;
       requestAnimationFrame(countdownFrame);
@@ -921,13 +938,28 @@ function startTyping() {
   updateRaceMsg();
 }
 
+// Phones only open the keyboard from a real tap, so the input is enabled for
+// racers from the countdown on (keystrokes before GO are ignored) and a
+// "Tap to type" button appears while it isn't focused. Desktop autofocuses.
+const touch = matchMedia("(pointer: coarse)").matches;
+
+function isRacer() {
+  const p = me();
+  return !!race && !race.typing.done && !!p && p.status === "racing";
+}
+
 function syncInput() {
-  if (!raceEls) return;
-  const ok = canType();
+  if (!raceEls || !race) return;
   const inp = raceEls.input;
-  if (inp.disabled !== ok) return;
-  inp.disabled = !ok;
-  if (ok) inp.focus();
+  const racer = isRacer();
+  inp.disabled = !racer;
+  if (racer && race.started && !touch && document.activeElement !== inp) inp.focus();
+  syncTapHint();
+}
+
+function syncTapHint() {
+  if (!raceEls) return;
+  raceEls.tap.hidden = !touch || !isRacer() || document.activeElement === raceEls.input;
 }
 
 // Live WPM: rolling 5-second window so it doesn't jump around.
@@ -1016,7 +1048,7 @@ function chart(rows: PublicPlayer[]) {
   if (!race) return null;
   const W = 600,
     H = 160,
-    P = 28;
+    P = 44; // room for axis labels, which are enlarged on phones
   const series = rows
     .filter((p) => !p.flagged)
     .map((p) => {
