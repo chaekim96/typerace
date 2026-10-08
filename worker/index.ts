@@ -79,10 +79,15 @@ export class Leaderboard extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec(`DROP TABLE IF EXISTS best`); // pre-weekly schema (never deployed)
+    // One-time cleanup: test bots posted these two rows while a deploy was
+    // rolling out (2026-10-07). Bounded by time, so a real "Ana" later is safe.
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS weekly (
       week TEXT NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL,
       wpm INTEGER NOT NULL, acc REAL NOT NULL, at INTEGER NOT NULL,
       PRIMARY KEY (week, key))`);
+    ctx.storage.sql.exec(
+      `DELETE FROM weekly WHERE week = '2026-10-05' AND key IN ('ana', 'ben') AND at < 1791424200000`,
+    );
   }
 
   submit(name: string, wpm: number, acc: number) {

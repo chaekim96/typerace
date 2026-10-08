@@ -18,7 +18,7 @@ Open the page in two browser windows (or two tabs) to race yourself.
 | `npm test` | Typing-engine unit tests |
 | `npm run sim -- http://localhost:5173` | 3-bot end-to-end race against a running server (default URL: port 5182) |
 | `npm run build` | Type-check client + worker, build to `dist/` |
-| `npm run deploy` | Build and deploy to Cloudflare (run `npx wrangler login` once first) |
+| `npm run deploy` | Build and deploy to Cloudflare (run `npx wrangler login` once first). Running the sim against the live site waits for the new version first, so its bots never reach the real leaderboard. |
 
 ## How it works
 

@@ -65,6 +65,20 @@ async function newRoom() {
 
 console.log(`TypeRace sim against ${BASE}`);
 
+// Against a live site, make sure the current version is the one answering:
+// mid-deploy, an old Worker can ignore ?unranked=1 while the new Room posts
+// to the real leaderboard (happened once, 2026-10-07).
+if (!/localhost|127\.0\.0\.1/.test(BASE)) {
+  let ok = false;
+  for (let k = 0; k < 12 && !ok; k++) {
+    const r = await fetch(`${BASE}/api/leaderboard`).catch(() => null);
+    ok = !!r && r.ok && "week" in (await r.json().catch(() => ({})));
+    if (!ok) await sleep(5000);
+  }
+  if (!ok) throw new Error("Live site isn't serving the current version yet; wait a minute after deploying.");
+  await sleep(30_000); // let the rollout finish everywhere
+}
+
 // Unknown room is rejected
 {
   const b = await new Bot("x", "ZZZZ").open();
