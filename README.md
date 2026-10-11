@@ -4,6 +4,23 @@
 
 A tiny browser typing race for classmates. Share a link, everyone types the same short story, first to finish wins. No accounts, no ads.
 
+## Screenshots
+
+<p align="center"><img src="docs/screenshots/race.png" alt="Two players racing: progress lanes, live WPM, and a red typo highlighted in the passage"></p>
+
+| Home + weekly leaderboard | Lobby | Results |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" alt="Home screen"> | <img src="docs/screenshots/lobby.png" alt="Lobby with two players"> | <img src="docs/screenshots/results.png" alt="Results table and WPM chart"> |
+
+On a phone, and in dark mode:
+
+<p>
+  <img src="docs/screenshots/race-mobile.png" alt="Mid-race on a phone" width="280">
+  <img src="docs/screenshots/results-mobile.png" alt="Results on a phone" width="280">
+</p>
+
+<img src="docs/screenshots/race-dark.png" alt="Dark mode race">
+
 ## Run it
 
 ```bash
@@ -17,6 +34,7 @@ Open the page in two browser windows (or two tabs) to race yourself.
 | --- | --- |
 | `npm test` | Typing-engine unit tests |
 | `npm run sim -- http://localhost:5173` | 3-bot end-to-end race against a running server (default URL: port 5182) |
+| `npm run screenshots` | Regenerate README screenshots against the local dev server (default port 5182; pass another URL after `--`) |
 | `npm run build` | Type-check client + worker, build to `dist/` |
 | `npm run deploy` | Build and deploy to Cloudflare (run `npx wrangler login` once first). Running the sim against the live site waits for the new version first, so its bots never reach the real leaderboard. |
 
