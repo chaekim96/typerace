@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="A tiny typing race for friends. Share a link, type, win." />
+    <meta name="theme-color" content="#f8f8f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <title>TypeRace</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f5bd5'/%3E%3Cpath d='M9 10h14M16 10v13' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&text=%EA%B9%80%EC%B1%84%EC%9A%B4&display=swap" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111110'/%3E%3Cpath d='M9 10h14M16 10v13' stroke='%23fefefc' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   </head>
   <body>
     <header class="top">
@@ -14,6 +20,7 @@
       <span class="hcode" id="hcode"></span>
     </header>
     <main id="app"></main>
+    <footer class="sig">made by<span class="name" lang="ko">김채운</span></footer>
     <div id="banner" class="banner" role="status" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
