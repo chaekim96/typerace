@@ -1,6 +1,11 @@
-# TypeRace
+<a href="https://typerace.typerace.workers.dev">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/readme/header-dark.png">
+  <img src="brand/readme/header-light.png" alt="TypeRace: Settling who types fastest, with one link and no sign-up.">
+</picture>
+</a>
 
-[![Play live](https://img.shields.io/badge/play%20live-typerace.typerace.workers.dev-4f5bd5?style=for-the-badge)](https://typerace.typerace.workers.dev)
+**[Try it live →](https://typerace.typerace.workers.dev)**
 
 A tiny browser typing race for classmates. Share a link, everyone types the same short story, first to finish wins. No accounts, no ads.
 
@@ -74,3 +79,7 @@ Enter starts (host). On results, Tab + Enter = Race again. "Back to home" appear
 
 ## Deploy notes
 Deploys as a single Worker with static assets (same platform as Cloudflare Pages; one deploy instead of two). Durable Objects on the free plan need SQLite-backed classes, which is what the `v1` migration declares. After `npx wrangler login`, `npm run deploy` prints the `*.workers.dev` URL.
+
+---
+
+<p align="center"><a href="https://chaekim.vercel.app"><img src="brand/readme/seal.svg" width="10" height="10" alt=""> <sub>a Chae Kim build</sub></a></p>
