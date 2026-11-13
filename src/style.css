@@ -15,10 +15,10 @@
   --accent-soft: #e4e2dc;
   --err: #b42318;
   --err-bg: #f8e3df;
+  --seal: #c63d2f; /* Builds endorsement square only: decorative, 4.8:1 on --bg */
   --ok: #111110;
   --ui: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --display: "Fraunces", Georgia, "Times New Roman", serif;
-  --brush: "Nanum Brush Script", "Fraunces", serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --radius: 12px;
   color-scheme: light;
@@ -38,6 +38,7 @@
     --accent-soft: #34332f;
     --err: #ff8a7a;
     --err-bg: #3d211d;
+    --seal: #e0533f;
     --ok: #f8f8f6;
     color-scheme: dark;
   }
@@ -699,22 +700,35 @@ a,
   }
 }
 
-/* ---- signature: the brush face is for the name only ---- */
+/* ---- Builds endorsement (brand book): a 7px seal-red square + "a Chae Kim build", quiet and uppercase.
+   The brush 김채운 signature is for Chae personally and never appears on a product. ---- */
 .sig {
   max-width: 1080px;
   margin: 0 auto;
   padding: 24px clamp(16px, 4vw, 32px) 32px;
-  color: var(--muted);
-  font-size: 0.85rem;
   text-align: center;
 }
-.sig .name {
-  font-family: var(--brush);
-  font-size: 1.6rem;
-  line-height: 1;
+.endorse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+.endorse i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--seal);
+  border-radius: 1px;
+}
+.endorse:hover,
+.endorse:focus-visible {
   color: var(--fg);
-  margin-left: 0.25em;
-  vertical-align: -0.15em;
 }
 #app[data-view="race"] ~ .sig {
   display: none;
